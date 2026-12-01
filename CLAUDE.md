@@ -49,8 +49,8 @@ Website for Rich's pickleball coaching. Live at **https://www.somersetpickleball
 ## Email
 - Cloudflare Email Routing: `hello@somersetpickleballcoach.com` and a catch-all both forward to Rich's Gmail. MX (route1/2/3.mx.cloudflare.net), the `cf2024-1._domainkey` TXT and the SPF TXT were added by Email Routing.
 - Replying as hello@: SMTP2GO (shared account, EU) sender domain verified; SMTP user `somersetpickleballcoach`. Its DNS records must stay and be **DNS only**: CNAMEs `em1267897` → return.smtp2go.net, `s1267897._domainkey` → dkim.smtp2go.net, `link` → track.smtp2go.net. This domain used the 5th and last free SMTP2GO sender domain.
-- Gmail "Send mail as" for hello@ (server mail-eu.smtp2go.com, port 587, TLS, user `somersetpickleballcoach`) is added by Rich in Gmail.
-- DMARC: added after the Send mail as test (see launch notes).
+- Gmail "Send mail as" for hello@ (name "Rich Taylor", server mail-eu.smtp2go.com, port 587, TLS, user `somersetpickleballcoach`, not an alias). Tested 1 Dec 2026: delivered through SMTP2GO, DKIM and SPF align with the domain. Gmail replies from the address a message was sent to.
+- DMARC: `_dmarc` TXT `v=DMARC1; p=none; rua=...@dmarc-reports.cloudflare.net`, added 1 Dec 2026 through Cloudflare DMARC Management (reports in Cloudflare > Email > DMARC Management). After a few weeks of clean reports it can move to `p=quarantine`, but only if Rich agrees.
 
 ## Booking form
 - Posts straight to Web3Forms (no script). Account `somersetpickleballcoach@richietaylor.net`, Free plan (250 a month). Form "Somerset Pickleball Coach booking form", access key in `build.js` (public, not a secret).
