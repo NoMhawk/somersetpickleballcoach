@@ -14,7 +14,7 @@ const SITE = {
   name: 'Somerset Pickleball Coach',
   coach: 'Rich',
   email: 'hello@somersetpickleballcoach.com',
-  web3formsKey: 'WEB3FORMS_KEY', // public form key, not a secret. Set during launch.
+  web3formsKey: '26f68545-5fcf-417a-9acd-35c2dd7e46c2', // public form key, not a secret
   price: '£40',
 };
 const OUT = path.join(__dirname, 'site');

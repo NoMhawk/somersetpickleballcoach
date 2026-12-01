@@ -38,5 +38,25 @@ Website for Rich's pickleball coaching. Live at **https://www.somersetpickleball
 - Don't change prices, wording about qualifications, or contact details without asking Rich.
 - Never put Rich's personal email address on the site.
 
-## Hosting
-(Filled in at launch.)
+## Hosting (set up 1 Dec 2026)
+- Domain registered at Cloudflare Registrar on 1 Dec 2026 ($11.17 a year, auto-renews). Cloudflare nameservers.
+- Code: GitHub **NoMhawk/somersetpickleballcoach** (public). Branch `main`.
+- Cloudflare Pages project **somersetpickleballcoach**: Git-connected to that repo, no build command, output folder `site`. Every push to `main` goes live in about a minute. Also serves https://somersetpickleballcoach.pages.dev.
+- Custom domains on the Pages project: `www.somersetpickleballcoach.com` and `somersetpickleballcoach.com` (Cloudflare made the proxied CNAMEs).
+- Redirect rule "Bare domain to www": `https://somersetpickleballcoach.com/*` → `https://www.somersetpickleballcoach.com/${1}`, 301, keeps the query string.
+- Always Use HTTPS: on.
+
+## Email
+- Cloudflare Email Routing: `hello@somersetpickleballcoach.com` and a catch-all both forward to Rich's Gmail. MX (route1/2/3.mx.cloudflare.net), the `cf2024-1._domainkey` TXT and the SPF TXT were added by Email Routing.
+- Replying as hello@: SMTP2GO (shared account, EU) sender domain verified; SMTP user `somersetpickleballcoach`. Its DNS records must stay and be **DNS only**: CNAMEs `em1267897` → return.smtp2go.net, `s1267897._domainkey` → dkim.smtp2go.net, `link` → track.smtp2go.net. This domain used the 5th and last free SMTP2GO sender domain.
+- Gmail "Send mail as" for hello@ (server mail-eu.smtp2go.com, port 587, TLS, user `somersetpickleballcoach`) is added by Rich in Gmail.
+- DMARC: added after the Send mail as test (see launch notes).
+
+## Booking form
+- Posts straight to Web3Forms (no script). Account `somersetpickleballcoach@richietaylor.net`, Free plan (250 a month). Form "Somerset Pickleball Coach booking form", access key in `build.js` (public, not a secret).
+- Each enquiry is emailed to that account address, which reaches Rich's Gmail. Visitors then go to `/thank-you/`. Hidden `botcheck` box catches spam bots. The privacy notice names Web3Forms.
+
+## Analytics and search
+- Cloudflare Web Analytics, automatic setup ("Enable"). No script in the code, no cookies.
+- Google Search Console: domain property `somersetpickleballcoach.com`, verified by a `google-site-verification` TXT record in Cloudflare DNS. **Do not delete it.** Sitemap `https://www.somersetpickleballcoach.com/sitemap.xml` submitted 1 Dec 2026.
+- Daily checks: `D:\storage\Claude\Check Sites\sites\somersetpickleballcoach.com.md`.
