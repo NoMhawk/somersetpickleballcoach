@@ -1,0 +1,631 @@
+#!/usr/bin/env node
+// Builds every HTML page of somersetpickleballcoach.com into site/. No npm packages needed (Node 18+).
+//   node build.js
+// All wording lives in this file. Static files (style.css, app.js, fonts, icons, og-image.png,
+// _headers, robots.txt, site.webmanifest) live in site/ and are not touched.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const SITE = {
+  url: 'https://www.somersetpickleballcoach.com',
+  domain: 'somersetpickleballcoach.com',
+  name: 'Somerset Pickleball Coach',
+  coach: 'Rich',
+  email: 'hello@somersetpickleballcoach.com',
+  web3formsKey: 'WEB3FORMS_KEY', // public form key, not a secret. Set during launch.
+  price: '£40',
+};
+const OUT = path.join(__dirname, 'site');
+// Version stamps so browsers fetch a fresh copy whenever style.css or app.js changes.
+const ver = (f) => crypto.createHash('md5').update(fs.readFileSync(path.join(OUT, f))).digest('hex').slice(0, 10);
+const CSS = `/style.css?v=${ver('style.css')}`;
+const JS = `/app.js?v=${ver('app.js')}`;
+
+// Towns within about an hour's drive of Yeovil.
+const TOWNS = {
+  Somerset: ['Yeovil', 'Martock', 'Crewkerne', 'South Petherton', 'Ilminster', 'Chard', 'Somerton', 'Langport',
+    'Street', 'Glastonbury', 'Wells', 'Shepton Mallet', 'Castle Cary', 'Bruton', 'Wincanton', 'Frome', 'Taunton', 'Bridgwater'],
+  Dorset: ['Sherborne', 'Gillingham', 'Shaftesbury', 'Sturminster Newton', 'Blandford Forum', 'Dorchester',
+    'Beaminster', 'Bridport', 'Lyme Regis', 'Weymouth'],
+  'Devon and Wiltshire': ['Axminster', 'Honiton', 'Mere', 'Warminster'],
+};
+const ALL_TOWNS = Object.values(TOWNS).flat();
+const MAIN_TOWNS = ['Yeovil', 'Sherborne', 'Crewkerne', 'Chard', 'Ilminster', 'Somerton', 'Street', 'Glastonbury', 'Wells',
+  'Castle Cary', 'Wincanton', 'Taunton', 'Dorchester', 'Bridport'];
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// ---------- What players can work on ----------
+// Each one is a tick box on the booking form, so players choose the focus of their session.
+const TOPICS = [
+  ['starting', 'Getting started', 'New to the game? Grip, ready position, the basic strokes, and how a game works from the first serve.'],
+  ['serve', 'Serve and return', 'A serve you can rely on under pressure, and a deep return that gives you time to get to the kitchen line.'],
+  ['third', 'Third shot drop', 'The shot that gets the serving team to the net. When to drop, when to drive, and how to stop popping it up.'],
+  ['dinking', 'Dinking', 'Soft hands, patience and placement. Cross-court and straight dinks, and how to wait for the ball to attack.'],
+  ['resets', 'Volleys and resets', 'Blocking hard shots back into the kitchen, punch volleys, and staying calm when the ball speeds up.'],
+  ['transition', 'Getting to the kitchen line', 'Moving through the transition zone, the split step, and not getting stuck at the back.'],
+  ['doubles', 'Doubles positioning', 'Moving as a pair, who takes the middle, covering lobs, and the basics of stacking.'],
+  ['rules', 'Rules and scoring', 'Calling the score, the kitchen rules, faults, and the questions that start arguments at club sessions.'],
+  ['lobs', 'Lobs and overheads', 'When a lob is a good idea, how to hit one, and how to deal with one coming at you.'],
+  ['drives', 'Drives and passing shots', 'Hitting with pace and purpose, and choosing the right moment to speed the ball up.'],
+  ['footwork', 'Footwork and movement', 'Balance, getting set before you hit, and moving well without wasting energy.'],
+  ['strategy', 'Match play and tactics', 'Playing real points, shot choice, and plans for playing against bangers and lobbers.'],
+];
+
+// ---------- Drawings (line art, no photos) ----------
+const N = '#17324d', G = '#0b7a5a', Y = '#d4f03c';
+const g = (inner, stroke = N, w = 3) =>
+  `<g fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${inner}</g>`;
+const ball = (cx, cy, r, fill = Y, stroke = N) =>
+  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
+  `<g fill="${stroke}"><circle cx="${cx - r / 3}" cy="${cy - r / 3}" r="${r / 7}"/><circle cx="${cx + r / 3}" cy="${cy - r / 4}" r="${r / 7}"/><circle cx="${cx}" cy="${cy + r / 3}" r="${r / 7}"/></g>`;
+const paddle = (x, y, rot, stroke) =>
+  `<g transform="translate(${x} ${y}) rotate(${rot})">` +
+  g('<rect x="-26" y="-60" width="52" height="66" rx="22"/><path d="M-6 6v34h12V6"/><path d="M-6 30h12"/>', stroke) + '</g>';
+
+const ART = {
+  // Top-down court: kitchen zones shaded, two players' positions and a ball.
+  hero: `<svg viewBox="0 0 340 280" width="340" height="280" role="img" aria-label="Drawing of a pickleball court from above with the kitchen zones shaded, a paddle and a ball">` +
+    `<rect x="40" y="20" width="200" height="240" fill="#ffffff" fill-opacity="0.04"/>` +
+    `<rect x="40" y="110" width="200" height="60" fill="${Y}" fill-opacity="0.18"/>` +
+    g('<rect x="40" y="20" width="200" height="240"/><path d="M40 140h200"/><path d="M40 110h200M40 170h200"/><path d="M140 20v90M140 170v90"/>', '#ffffff') +
+    g('<path d="M30 140h220" stroke-dasharray="2 6"/>', Y, 4) +
+    paddle(290, 200, 25, Y) + ball(290, 70, 16) + '</svg>',
+  coach: `<svg viewBox="0 0 220 180" width="220" height="180" role="img" aria-label="Drawing of a pickleball paddle and ball">` +
+    paddle(90, 120, -20, N) + ball(160, 50, 22, Y, N) +
+    g('<path d="M20 170h180"/>') + '</svg>',
+};
+const SMALL_BALL = `<svg class="icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">${ball(24, 24, 18, Y, N)}</svg>`;
+
+// ---------- Shared pieces ----------
+const NAV = [
+  ['/', 'Home'],
+  ['/what-to-work-on/', 'What to work on'],
+  ['/sessions-and-prices/', 'Sessions and prices'],
+  ['/areas/', 'Areas'],
+];
+
+function header(current) {
+  const items = NAV.map(([href, label]) =>
+    `<li><a href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a></li>`).join('\n            ');
+  return `  <a class="skip-link" href="#main">Skip to content</a>
+  <header id="header">
+    <div class="header">
+      <div class="nav-bar">
+        <div class="brand"><a href="/">Somerset <span>Pickleball</span> Coach</a></div>
+        <nav class="nav-list" aria-label="Main">
+          <button type="button" class="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu"><span class="bar"></span></button>
+          <ul id="nav-menu">
+            ${items}
+            <li class="nav-cta"><a href="#book">Book a session</a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </header>`;
+}
+
+function footer() {
+  return `  <footer class="site-footer">
+    <div class="wrap">
+      <div class="cols">
+        <div>
+          <h2>${SITE.name}</h2>
+          <p>Daytime pickleball coaching for beginners and players rated under 3.5, within about an hour of Yeovil. ${SITE.price} an hour per court, plus court hire.</p>
+          <p>Email: <a href="mailto:${SITE.email}">${SITE.email}</a></p>
+        </div>
+        <div>
+          <h2>Coaching</h2>
+          <ul>
+            <li><a href="/what-to-work-on/">What to work on</a></li>
+            <li><a href="/sessions-and-prices/">Sessions and prices</a></li>
+            <li><a href="/areas/">Areas</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>More</h2>
+          <ul>
+            <li><a href="/#book">Book a session</a></li>
+            <li><a href="/privacy/">Privacy notice</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="legal">© ${SITE.name}. Website by RT Web Design.</p>
+    </div>
+  </footer>
+  <script src="${JS}" defer></script>`;
+}
+
+function bookSection(heading = 'Book a session') {
+  const boxes = TOPICS.map(([k, label]) =>
+    `<label class="check"><input type="checkbox" name="Work on: ${label}" value="Yes"> ${label}</label>`).join('\n            ');
+  return `  <section class="section section-alt" id="book">
+    <div class="wrap contact-wrap">
+      <div>
+        <h2>${heading}</h2>
+        <p>Tell me who is playing, roughly where you are, and what you would like to work on. I'll reply by email to agree a day, a time and a court.</p>
+        <p><strong>${SITE.price} an hour per court, for 1 to 4 players, plus court hire.</strong> Sessions are in the daytime.</p>
+        <p>Prefer email? Write to <a href="mailto:${SITE.email}">${SITE.email}</a></p>
+      </div>
+      <form class="contact-form" action="https://api.web3forms.com/submit" method="post">
+        <input type="hidden" name="access_key" value="${SITE.web3formsKey}">
+        <input type="hidden" name="subject" value="New coaching enquiry from ${SITE.domain}">
+        <input type="hidden" name="from_name" value="${SITE.name} website">
+        <input type="hidden" name="redirect" value="${SITE.url}/thank-you/">
+        <input type="checkbox" name="botcheck" class="hidden-field" tabindex="-1" autocomplete="off">
+        <div class="form-row">
+          <label for="f-name">Your name</label>
+          <input id="f-name" type="text" name="name" required autocomplete="name">
+        </div>
+        <div class="form-row">
+          <label for="f-email">Email address</label>
+          <input id="f-email" type="email" name="email" required autocomplete="email">
+        </div>
+        <div class="form-row">
+          <label for="f-players">How many players?</label>
+          <select id="f-players" name="Players" required>
+            <option value="">Choose</option>
+            <option>Just me (1-to-1)</option>
+            <option>2 players</option>
+            <option>3 players</option>
+            <option>4 players</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="f-level">Your level</label>
+          <select id="f-level" name="Level" required>
+            <option value="">Choose</option>
+            <option>New to pickleball</option>
+            <option>Playing, but no DUPR rating</option>
+            <option>DUPR under 3.0</option>
+            <option>DUPR 3.0 to 3.5</option>
+            <option>Not sure</option>
+          </select>
+        </div>
+        <fieldset class="form-row form-row-wide checks">
+          <legend>What would you like to work on? <span class="optional">(tick any)</span></legend>
+          <div class="check-grid">
+            ${boxes}
+          </div>
+        </fieldset>
+        <div class="form-row">
+          <label for="f-area">Town or postcode</label>
+          <input id="f-area" type="text" name="Area" required autocomplete="postal-code">
+        </div>
+        <div class="form-row">
+          <label for="f-when">Days and times that suit you <span class="optional">(optional)</span></label>
+          <input id="f-when" type="text" name="When" placeholder="For example, Tuesday or Thursday mornings">
+        </div>
+        <div class="form-row form-row-wide">
+          <label for="f-message">Anything else? <span class="optional">(optional)</span></label>
+          <textarea id="f-message" name="message" rows="4" placeholder="For example, a court you already use, or what keeps going wrong in your games"></textarea>
+        </div>
+        <p class="form-note form-row-wide">I only use your details to reply to you and arrange coaching. See the <a href="/privacy/">privacy notice</a>.</p>
+        <button type="submit" class="btn form-row-wide">Send enquiry</button>
+      </form>
+    </div>
+  </section>`;
+}
+
+// Head: title, description, canonical, icons, link-preview tags, optional schema.
+function head({ title, description, urlPath, noindex = false, schema = [] }) {
+  const url = SITE.url + urlPath;
+  const preview = noindex ? '' : `
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="${SITE.name}">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${SITE.url}/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${SITE.name}">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${SITE.url}/og-image.png">`;
+  const ld = schema.map((o) => `\n  <script type="application/ld+json">${JSON.stringify(o)}</script>`).join('');
+  return `<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}">${noindex ? '\n  <meta name="robots" content="noindex">' : ''}
+  <link rel="canonical" href="${url}">
+  <link rel="preload" href="/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="${CSS}">
+  <!-- search-appearance -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#17324d">${preview}${ld}
+  <!-- /search-appearance -->
+</head>`;
+}
+
+const ORG_ID = SITE.url + '/#org';
+const areaServed = ALL_TOWNS.map((t) => ({ '@type': 'City', name: t }));
+const breadcrumb = (urlPath, name) => ({
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' },
+    { '@type': 'ListItem', position: 2, name, item: SITE.url + urlPath },
+  ],
+});
+
+function page({ urlPath, title, description, body, noindex, schema }) {
+  return `${head({ title, description, urlPath, noindex, schema })}
+<body>
+${header(urlPath)}
+  <main id="main">
+${body}
+  </main>
+${footer()}
+</body>
+</html>
+`;
+}
+
+const ticks = (items, cols = true) => `<ul class="ticks${cols ? ' cols' : ''}">\n${items.map((i) => `          <li>${i}</li>`).join('\n')}\n        </ul>`;
+const towns = (list) => `<ul class="towns">${list.map((t) => `<li>${t}</li>`).join('')}</ul>`;
+const priceBoxes = () => `<div class="prices">
+          <div class="price"><div class="amount">${SITE.price}</div><div class="per">per hour, 1-to-1</div></div>
+          <div class="price"><div class="amount">${SITE.price}</div><div class="per">per hour, 2 to 4 players on one court</div></div>
+        </div>
+        <p class="price-note">Same price whether it's 1 player or 4, so coming as a group splits the cost. Court hire is extra and is paid to the venue.</p>`;
+const steps = () => `<ol class="steps">
+          <li><h3>Pick what to work on</h3><p>Use the form to tell me who is playing, your level, and the parts of your game you want to improve.</p></li>
+          <li><h3>Agree a time and a court</h3><p>I'll reply by email to agree a daytime slot and a court that suits you, within about an hour of Yeovil.</p></li>
+          <li><h3>Play and improve</h3><p>The hour is built around what you picked, so it goes on the things that make the biggest difference to your games.</p></li>
+        </ol>`;
+const topicCards = (list) => `<div class="grid grid-3">
+${list.map(([, h, p]) => `          <div class="card">${SMALL_BALL}<h3>${h}</h3><p>${p}</p></div>`).join('\n')}
+        </div>`;
+
+const FAQ_COMMON = [
+  ['Who is the coaching for?', 'Players who are new to pickleball, players without a DUPR rating, and players rated under 3.5. If you are not sure where you fit, tick "Not sure" on the form.'],
+  ['What is DUPR?', 'DUPR is the rating system many pickleball players and clubs use. It gives each player a number based on their match results. You don\'t need a rating to book: plenty of the players I coach won\'t have one.'],
+  ['How much does it cost?', `${SITE.price} an hour per court, plus court hire. The price is the same for 1 to 4 players.`],
+  ['Can I bring friends?', 'Yes. Up to 4 players can share one court for the same price, so a group of 4 is a cheap way to get coaching together. Your regular doubles partner is welcome too.'],
+  ['When are sessions?', 'In the daytime. Tell me the days and times that suit you in the form and we\'ll find a slot.'],
+  ['Where are sessions?', 'At a court within about an hour of Yeovil. We agree the venue together. If you already play somewhere, I can usually come to you.'],
+  ['Are you qualified?', `Yes. I'm a Level 1 coach with Pickleball England.`],
+  ['What should I bring?', 'Comfortable sportswear, court shoes, water, and your paddle if you have one. If you don\'t have a paddle yet, say so in the form.'],
+];
+const faq = (list) => `<div class="faq">
+          ${list.map(([q, a]) => `<details><summary>${q}</summary><div><p>${a}</p></div></details>`).join('\n          ')}
+        </div>`;
+const faqSchema = (list) => ({
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: list.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+});
+
+// ---------- Home ----------
+function homePage() {
+  const title = 'Pickleball Coaching in Somerset for Beginners and Improvers';
+  const description = `Daytime pickleball coaching near Yeovil for beginners and players under 3.5 DUPR. 1-to-1 or up to 4 players, ${SITE.price} an hour plus court hire. Level 1 coach.`;
+  const body = `    <section class="hero">
+      <div class="wrap">
+        <div>
+          <h1>Pickleball coaching for beginners and <span class="accent">improvers</span></h1>
+          <p class="lead">Daytime coaching within about an hour of Yeovil, for new players and players rated under 3.5. Book 1-to-1 or bring up to 3 friends, and choose what you want to work on.</p>
+          <ul class="facts">
+            <li>${SITE.price} an hour per court</li>
+            <li>1 to 4 players, same price</li>
+            <li>Daytime sessions</li>
+            <li>Pickleball England Level 1 coach</li>
+          </ul>
+          <div class="btn-row">
+            <a class="btn" href="#book">Book a session</a>
+            <a class="btn btn-ghost" href="/what-to-work-on/">What you can work on</a>
+          </div>
+        </div>
+        <div class="hero-art">${ART.hero}</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Who it's for</h2>
+        <p class="section-intro">Coaching for the players club sessions often leave behind: the ones still learning, or stuck at the same level.</p>
+        <div class="grid grid-3">
+          <div class="card">${SMALL_BALL}<h3>New to pickleball</h3><p>Never played, or only had a go a few times? Learn the rules, the scoring and the basic shots properly from the start.</p></div>
+          <div class="card">${SMALL_BALL}<h3>No rating yet</h3><p>You play socially but have no DUPR rating. Get the habits right before you start playing rated games.</p></div>
+          <div class="card">${SMALL_BALL}<h3>Under 3.5</h3><p>You play regularly but keep losing the same points. Work on the shots and positions that hold you back.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="wrap">
+        <h2>You choose what to work on</h2>
+        <p class="section-intro">Every session is built around the things you pick. Some of the most popular:</p>
+        ${topicCards(TOPICS.filter(([k]) => ['serve', 'third', 'dinking', 'resets', 'doubles', 'rules'].includes(k)))}
+        <p style="margin-top:24px"><a href="/what-to-work-on/">See everything you can work on →</a></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Simple prices</h2>
+        ${priceBoxes()}
+        <p style="margin-top:12px"><a href="/sessions-and-prices/">More about sessions and prices →</a></p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="wrap about">
+        <div>
+          <h2>About your coach</h2>
+          <p>I'm ${SITE.coach}, a Level 1 coach with Pickleball England, based near Yeovil.</p>
+          <p>I coach in the daytime, 1-to-1 or one court at a time, so every player gets proper attention. My focus is beginners and players rated under 3.5: the level where good coaching makes the quickest difference.</p>
+          ${ticks(['Pickleball England Level 1 coach', 'Beginners and players under 3.5', '1-to-1 or up to 4 players', 'You choose what to work on'], false)}
+        </div>
+        <div class="about-art">${ART.coach}</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Where I coach</h2>
+        <p class="section-intro">Courts within about an hour of Yeovil, across Somerset and Dorset.</p>
+        ${towns(MAIN_TOWNS)}
+        <p style="margin-top:18px">And the towns and villages in between. <a href="/areas/">See all the areas I cover</a>.</p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="wrap">
+        <h2>How it works</h2>
+        ${steps()}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Questions</h2>
+        ${faq(FAQ_COMMON)}
+      </div>
+    </section>
+
+${bookSection()}`;
+  return page({
+    urlPath: '/', title, description, body,
+    schema: [
+      { '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE.url + '/#website', name: SITE.name,
+        alternateName: SITE.domain, url: SITE.url + '/', publisher: { '@id': ORG_ID } },
+      { '@context': 'https://schema.org', '@type': 'SportsActivityLocation', '@id': ORG_ID, name: SITE.name,
+        url: SITE.url + '/', description, sport: 'Pickleball',
+        logo: { '@type': 'ImageObject', url: SITE.url + '/logo-512.png', width: 512, height: 512 },
+        image: SITE.url + '/og-image.png', email: SITE.email,
+        priceRange: `${SITE.price} per hour per court, plus court hire`,
+        address: { '@type': 'PostalAddress', addressLocality: 'Yeovil', addressRegion: 'Somerset', addressCountry: 'GB' },
+        areaServed },
+      faqSchema(FAQ_COMMON),
+    ],
+  });
+}
+
+// ---------- What to work on ----------
+function topicsPage() {
+  const body = `    <section class="banner">
+      <div class="wrap">
+        <p class="crumbs"><a href="/">Home</a> › What to work on</p>
+        <h1>What you can work on</h1>
+        <p class="lead">You choose the focus of every session. Tick the things you want on the booking form, and the hour is planned around them.</p>
+        <div class="btn-row"><a class="btn" href="#book">Book a session</a></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Shots, movement and tactics</h2>
+        <p class="section-intro">Pick one thing to really nail, or two or three that go together. Not sure? Tell me what keeps going wrong in your games and I'll suggest where to start.</p>
+        ${topicCards(TOPICS)}
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="wrap">
+        <h2>Good pairings for one session</h2>
+        <p class="section-intro">An hour goes quickly. These go well together:</p>
+        ${ticks(['Serve and return, then getting to the kitchen line', 'Third shot drop, then the transition zone', 'Dinking, then resets when the ball speeds up',
+          'Doubles positioning, then match play', 'Getting started, then rules and scoring', 'Drives, then lobs and overheads'])}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Coaching as a group</h2>
+        <p>With 2 to 4 players on one court, we can work on doubles the way you actually play it: positioning, moving as a pair and real points. It is also the same ${SITE.price} an hour, so the cost is shared. See <a href="/sessions-and-prices/">sessions and prices</a>.</p>
+      </div>
+    </section>
+
+${bookSection()}`;
+  return page({
+    urlPath: '/what-to-work-on/', title: 'What You Can Work On: Pickleball Coaching Near Yeovil',
+    description: 'Choose what your pickleball coaching session covers: serve and return, third shot drop, dinking, resets, doubles positioning, rules and more. Near Yeovil.',
+    body, schema: [breadcrumb('/what-to-work-on/', 'What to work on')],
+  });
+}
+
+// ---------- Sessions and prices ----------
+function sessionsPage() {
+  const faqs = FAQ_COMMON.filter(([q]) => /cost|friends|When|Where|bring/.test(q));
+  const body = `    <section class="banner">
+      <div class="wrap">
+        <p class="crumbs"><a href="/">Home</a> › Sessions and prices</p>
+        <h1>Sessions and prices</h1>
+        <p class="lead">${SITE.price} an hour per court, plus court hire. The same price whether it's just you or 4 of you.</p>
+        <div class="btn-row"><a class="btn" href="#book">Book a session</a></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Prices</h2>
+        ${priceBoxes()}
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="wrap grid grid-2">
+        <div class="card">
+          <h3>1-to-1 coaching</h3>
+          <p>The whole hour is about your game. Good for beginners who want a solid start, and for players who want to fix one thing properly.</p>
+          ${ticks(['All the attention on you', 'Plenty of balls hit in an hour', 'Easy to see progress'], false)}
+        </div>
+        <div class="card">
+          <h3>One court, 2 to 4 players</h3>
+          <p>Bring your doubles partner or a group of friends. We work on the shots you chose, then put them into real doubles play.</p>
+          ${ticks(['Same price, shared between you', 'Practise doubles as you play it', 'Good for partners and club friends'], false)}
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Court hire</h2>
+        <p>Court hire is not included in the coaching price. You pay it to the venue, and it varies from place to place. If you already have a court you play on, I can usually come to you. If not, I'll suggest a venue near you when I reply.</p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="wrap">
+        <h2>How it works</h2>
+        ${steps()}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Questions</h2>
+        ${faq(faqs)}
+      </div>
+    </section>
+
+${bookSection()}`;
+  return page({
+    urlPath: '/sessions-and-prices/', title: 'Pickleball Coaching Sessions and Prices | Somerset',
+    description: `Pickleball coaching at ${SITE.price} an hour per court plus court hire, 1-to-1 or 2 to 4 players for the same price. Daytime sessions within about an hour of Yeovil.`,
+    body, schema: [{
+      '@context': 'https://schema.org', '@type': 'Service', name: 'Pickleball coaching', serviceType: 'Pickleball coaching',
+      url: SITE.url + '/sessions-and-prices/', provider: { '@id': ORG_ID }, areaServed,
+      offers: { '@type': 'Offer', price: '40', priceCurrency: 'GBP', description: 'Per hour per court, for 1 to 4 players. Court hire is extra.' },
+    }, breadcrumb('/sessions-and-prices/', 'Sessions and prices')],
+  });
+}
+
+// ---------- Areas ----------
+function areasPage() {
+  const body = `    <section class="banner">
+      <div class="wrap">
+        <p class="crumbs"><a href="/">Home</a> › Areas</p>
+        <h1>Areas I cover</h1>
+        <p class="lead">I coach at courts within about an hour's drive of Yeovil, across Somerset, Dorset and the edges of Devon and Wiltshire.</p>
+        <div class="btn-row"><a class="btn" href="#book">Book a session</a></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap grid grid-3">
+${Object.entries(TOWNS).map(([county, list]) => `        <div>
+          <h2>${county}</h2>
+          ${towns(list)}
+        </div>`).join('\n')}
+      </div>
+      <div class="wrap">
+        <p style="margin-top:30px">These are the main towns. The villages in between are covered too. If you are not sure whether you are close enough, put your town or postcode in the form and ask.</p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="wrap">
+        <h2>Finding a court</h2>
+        <p>Sessions happen at a court that suits you. If you already play at a leisure centre, club or village hall, I can usually come there. If you don't have a court, I'll suggest one near you. Court hire is paid to the venue and is not part of the coaching price.</p>
+      </div>
+    </section>
+
+${bookSection()}`;
+  return page({
+    urlPath: '/areas/', title: 'Pickleball Coaching Within an Hour of Yeovil | Areas',
+    description: 'Daytime pickleball coaching within about an hour of Yeovil: Sherborne, Crewkerne, Chard, Street, Wells, Taunton, Dorchester, Bridport and more.',
+    body, schema: [breadcrumb('/areas/', 'Areas')],
+  });
+}
+
+// ---------- Privacy, thank-you, 404 ----------
+function textPage({ urlPath, title, description, inner, noindex }) {
+  return page({ urlPath, title, description, noindex, body: `    <div class="text-page">\n${inner}\n    </div>` });
+}
+
+const privacy = textPage({
+  urlPath: '/privacy/', title: `Privacy notice | ${SITE.name}`,
+  description: `How ${SITE.name} uses the details you send through this website.`,
+  inner: `      <h1>Privacy notice</h1>
+      <p>This notice explains what ${SITE.name} does with the details you give through this website.</p>
+      <h2>Who I am</h2>
+      <p>${SITE.name}, near Yeovil, Somerset. You can contact me about your data at <a href="mailto:${SITE.email}">${SITE.email}</a>.</p>
+      <h2>What I collect and why</h2>
+      <p>When you send an enquiry I receive your name, email address, and anything else you choose to add: the number of players, your level, what you want to work on, your town or postcode and the times that suit you. I use this only to reply to you and arrange coaching. I don't sell it or pass it to anyone else for marketing.</p>
+      <h2>How the booking form works</h2>
+      <p>The form is run by <a href="https://web3forms.com/privacy" rel="noopener">Web3Forms</a>, which passes your message to me by email. Your message is then kept in my email account.</p>
+      <h2>How long I keep it</h2>
+      <p>I keep enquiries only for as long as I need them to arrange and run your coaching, and for any records I must keep by law.</p>
+      <h2>Website analytics and cookies</h2>
+      <p>This site uses Cloudflare Web Analytics to count visits. It doesn't use cookies and doesn't identify you. The site is hosted by Cloudflare. There are no advertising or tracking cookies.</p>
+      <h2>Your rights</h2>
+      <p>You can ask to see the details I hold about you, ask me to correct them, or ask me to delete them, by emailing <a href="mailto:${SITE.email}">${SITE.email}</a>. If you're unhappy with how your data has been handled, you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk/make-a-complaint/" rel="noopener">ico.org.uk</a>.</p>`,
+});
+
+const thankYou = textPage({
+  urlPath: '/thank-you/', title: `Thank you | ${SITE.name}`, noindex: true,
+  description: `Thank you for your enquiry to ${SITE.name}.`,
+  inner: `      <h1>Thank you</h1>
+      <p>Your enquiry has arrived. I'll get back to you by email to agree a day, a time and a court.</p>
+      <p><a href="/">Back to the home page</a></p>`,
+});
+
+const notFound = textPage({
+  urlPath: '/404.html', title: `Page not found | ${SITE.name}`, noindex: true,
+  description: 'Page not found.',
+  inner: `      <h1>Page not found</h1>
+      <p>Sorry, that page doesn't exist.</p>
+      <ul class="ticks" style="margin-top:18px">
+        <li><a href="/">Home page</a></li>
+        <li><a href="/what-to-work-on/">What to work on</a></li>
+        <li><a href="/sessions-and-prices/">Sessions and prices</a></li>
+        <li><a href="/areas/">Areas</a></li>
+      </ul>`,
+});
+
+// ---------- Write ----------
+const toHomeForm = (html) => html.replace('href="#book">Book a session', 'href="/#book">Book a session');
+const files = {
+  'index.html': homePage(),
+  'what-to-work-on/index.html': topicsPage(),
+  'sessions-and-prices/index.html': sessionsPage(),
+  'areas/index.html': areasPage(),
+  // These pages have no booking form, so the menu button goes to the home page form.
+  'privacy/index.html': toHomeForm(privacy),
+  'thank-you/index.html': toHomeForm(thankYou),
+  '404.html': toHomeForm(notFound),
+};
+
+for (const [rel, html] of Object.entries(files)) {
+  const out = path.join(OUT, rel);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, html);
+}
+
+// Sitemap: every indexable page.
+const today = new Date().toISOString().slice(0, 10);
+const urls = ['/', '/what-to-work-on/', '/sessions-and-prices/', '/areas/', '/privacy/'];
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  urls.map((u) => `  <url><loc>${SITE.url}${u}</loc><lastmod>${today}</lastmod></url>`).join('\n') + '\n</urlset>\n');
+
+console.log(`Built ${Object.keys(files).length} pages and sitemap.xml (${urls.length} URLs) into site/`);
