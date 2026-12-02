@@ -364,7 +364,11 @@ function homePage() {
           <p>I coach in the daytime, 1-to-1 or one court at a time, so every player gets proper attention. My focus is beginners and players rated under 3.5: the level where good coaching makes the quickest difference.</p>
           ${ticks(['Pickleball England Level 1 coach', 'Plays 3.5 and 4.0 tournaments regularly', 'Beginners and players under 3.5', `${SITE.price} an hour, 1-to-1 or up to 4 players`, 'You choose what to work on'], false)}
         </div>
-        <div class="about-art">${ART.coach}</div>
+        <figure class="about-photo"><img src="/img/rich-coaching.jpg" width="640" height="721" loading="lazy" alt="Rich, pickleball coach, at the net with a paddle during a session"></figure>
+      </div>
+      <div class="wrap photo-row">
+        <figure><img src="/img/rich-tournament.jpg" width="1000" height="565" loading="lazy" alt="Rich jumping to hit a volley in a doubles match at the English Open"><figcaption>Competing at the English Open</figcaption></figure>
+        <figure><img src="/img/rich-thumbs-up.jpg" width="480" height="566" loading="lazy" alt="Rich giving a thumbs up with his paddle held in his teeth"><figcaption>Pickleball should be fun</figcaption></figure>
       </div>
     </section>
 
@@ -400,7 +404,7 @@ ${bookSection()}`;
       { '@context': 'https://schema.org', '@type': 'SportsActivityLocation', '@id': ORG_ID, name: SITE.name,
         url: SITE.url + '/', description, sport: 'Pickleball',
         logo: { '@type': 'ImageObject', url: SITE.url + '/logo-512.png', width: 512, height: 512 },
-        image: SITE.url + '/og-image.png', email: SITE.email,
+        image: [SITE.url + '/img/rich-coaching.jpg', SITE.url + '/og-image.png'], email: SITE.email,
         priceRange: `${SITE.price} per hour per court, plus court hire`,
         address: { '@type': 'PostalAddress', addressLocality: 'Yeovil', addressRegion: 'Somerset', addressCountry: 'GB' },
         areaServed },
