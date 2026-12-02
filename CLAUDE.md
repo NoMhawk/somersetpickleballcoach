@@ -12,7 +12,7 @@ Website for Rich's pickleball coaching. Live at **https://www.somersetpickleball
 - **Area:** courts within about an hour of Yeovil (town list in `build.js`). No named venues yet: venues are agreed with each player.
 - No phone number or reviews yet. Never invent these, or other qualifications (DBS, insurance, first aid) until Rich confirms them.
 - Rich to update: named venues, a longer "About" if wanted, how players pay.
-- Photos of Rich (supplied 2 Dec 2026, originals in `D:storageClaudepickleball`) are in `site/img/`: rich-coaching.jpg (About section, schema image), rich-tournament.jpg (English Open) and rich-thumbs-up.jpg (hidden on phones). Resized with Pillow; the coaching photo was cropped to remove an Instagram mute icon.
+- Photos of Rich (supplied 2 Dec 2026, originals in `D:\storage\Claude\pickleball`) are in `site/img/`: rich-coaching.jpg (About section, schema image), rich-tournament.jpg (English Open) and rich-thumbs-up.jpg (hidden on phones). Resized with Pillow; the coaching photo was cropped to remove an Instagram mute icon.
 
 ## Folder layout and build
 - `build.js` writes every HTML page, plus `sitemap.xml`, into `site/` (Node 18+, no packages). **All wording lives in `build.js`**: edit it, never the built HTML.
