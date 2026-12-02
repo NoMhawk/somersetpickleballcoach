@@ -272,10 +272,9 @@ ${footer()}
 const ticks = (items, cols = true) => `<ul class="ticks${cols ? ' cols' : ''}">\n${items.map((i) => `          <li>${i}</li>`).join('\n')}\n        </ul>`;
 const towns = (list) => `<ul class="towns">${list.map((t) => `<li>${t}</li>`).join('')}</ul>`;
 const priceBoxes = () => `<div class="prices">
-          <div class="price"><div class="amount">${SITE.price}</div><div class="per">per hour, 1-to-1</div></div>
-          <div class="price"><div class="amount">${SITE.price}</div><div class="per">per hour, 2 to 4 players on one court</div></div>
+          <div class="price"><div class="amount">${SITE.price}</div><div class="per">an hour per court, for 1-to-1 or up to 4 players</div></div>
         </div>
-        <p class="price-note">Same price whether it's 1 player or 4, so coming as a group splits the cost. Court hire is extra and is paid to the venue.</p>`;
+        <p class="price-note">It's the same ${SITE.price} whether it's just you or 4 of you, so a group of 4 pays £10 each. Court hire is extra and is paid to the venue.</p>`;
 const steps = () => `<ol class="steps">
           <li><h3>Pick what to work on</h3><p>Use the form to tell me who is playing, your level, and the parts of your game you want to improve.</p></li>
           <li><h3>Agree a time and a court</h3><p>I'll reply by email to agree a daytime slot and a court that suits you, within about an hour of Yeovil.</p></li>
@@ -292,7 +291,7 @@ const FAQ_COMMON = [
   ['Can I bring friends?', 'Yes. Up to 4 players can share one court for the same price, so a group of 4 is a cheap way to get coaching together. Your regular doubles partner is welcome too.'],
   ['When are sessions?', 'In the daytime. Tell me the days and times that suit you in the form and we\'ll find a slot.'],
   ['Where are sessions?', 'At a court within about an hour of Yeovil. We agree the venue together. If you already play somewhere, I can usually come to you.'],
-  ['Are you qualified?', `Yes. I'm a Level 1 coach with Pickleball England.`],
+  ['Are you qualified?', `Yes. I'm a Level 1 coach with Pickleball England, and I compete regularly in 3.5 and 4.0 tournaments.`],
   ['What should I bring?', 'Comfortable sportswear, court shoes, water, and your paddle if you have one. If you don\'t have a paddle yet, say so in the form.'],
 ];
 const faq = (list) => `<div class="faq">
@@ -311,12 +310,12 @@ function homePage() {
       <div class="wrap">
         <div>
           <h1>Pickleball coaching for beginners and <span class="accent">improvers</span></h1>
-          <p class="lead">Daytime coaching within about an hour of Yeovil, for new players and players rated under 3.5. Book 1-to-1 or bring up to 3 friends, and choose what you want to work on.</p>
+          <p class="lead">Daytime coaching within about an hour of Yeovil, for new players and players rated under 3.5. I'm ${SITE.coach}, a Pickleball England Level 1 coach who competes regularly in 3.5 and 4.0 tournaments. Book 1-to-1 or bring up to 3 friends, and choose what you want to work on.</p>
           <ul class="facts">
-            <li>${SITE.price} an hour per court</li>
-            <li>1 to 4 players, same price</li>
-            <li>Daytime sessions</li>
+            <li>${SITE.price} an hour per court: 1-to-1 or up to 4 players</li>
             <li>Pickleball England Level 1 coach</li>
+            <li>Competes at 3.5 and 4.0</li>
+            <li>Daytime sessions</li>
           </ul>
           <div class="btn-row">
             <a class="btn" href="#book">Book a session</a>
@@ -361,8 +360,9 @@ function homePage() {
         <div>
           <h2>About your coach</h2>
           <p>I'm ${SITE.coach}, a Level 1 coach with Pickleball England, based near Yeovil.</p>
+          <p>I also compete regularly in 3.5 and 4.0 tournaments. That means I still play the shots I coach under real match pressure, and I know what it takes to move up from where you are now.</p>
           <p>I coach in the daytime, 1-to-1 or one court at a time, so every player gets proper attention. My focus is beginners and players rated under 3.5: the level where good coaching makes the quickest difference.</p>
-          ${ticks(['Pickleball England Level 1 coach', 'Beginners and players under 3.5', '1-to-1 or up to 4 players', 'You choose what to work on'], false)}
+          ${ticks(['Pickleball England Level 1 coach', 'Plays 3.5 and 4.0 tournaments regularly', 'Beginners and players under 3.5', `${SITE.price} an hour, 1-to-1 or up to 4 players`, 'You choose what to work on'], false)}
         </div>
         <div class="about-art">${ART.coach}</div>
       </div>
@@ -459,7 +459,7 @@ function sessionsPage() {
       <div class="wrap">
         <p class="crumbs"><a href="/">Home</a> › Sessions and prices</p>
         <h1>Sessions and prices</h1>
-        <p class="lead">${SITE.price} an hour per court, plus court hire. The same price whether it's just you or 4 of you.</p>
+        <p class="lead">${SITE.price} an hour per court, for 1-to-1 or up to 4 players, plus court hire. Coaching is with me, ${SITE.coach}, a Pickleball England Level 1 coach who competes regularly at 3.5 and 4.0.</p>
         <div class="btn-row"><a class="btn" href="#book">Book a session</a></div>
       </div>
     </section>
