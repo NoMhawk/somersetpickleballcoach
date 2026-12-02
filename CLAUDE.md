@@ -55,7 +55,7 @@ Website for Rich's pickleball coaching. Live at **https://www.somersetpickleball
 - DMARC: `_dmarc` TXT `v=DMARC1; p=none; rua=...@dmarc-reports.cloudflare.net`, added 1 Dec 2026 through Cloudflare DMARC Management (reports in Cloudflare > Email > DMARC Management). After a few weeks of clean reports it can move to `p=quarantine`, but only if Rich agrees.
 
 ## Booking form
-- Posts straight to Web3Forms (no script). Account `somersetpickleballcoach@richietaylor.net`, Free plan (250 a month). Form "Somerset Pickleball Coach booking form", access key in `build.js` (public, not a secret).
+- Posts straight to Web3Forms (no script). Account `hello@somersetpickleballcoach.com` (made 2 Dec 2026, so Gmail replies come from hello@somersetpickleballcoach.com; old account somersetpickleballcoach@richietaylor.net no longer used), Free plan (250 a month). Form "Somerset Pickleball Coach booking form", access key in `build.js` (public, not a secret).
 - Each enquiry is emailed to that account address, which reaches Rich's Gmail. Visitors then go to `/thank-you/`. Hidden `botcheck` box catches spam bots. The privacy notice names Web3Forms.
 
 ## Analytics and search
