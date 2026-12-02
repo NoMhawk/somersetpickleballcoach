@@ -335,6 +335,12 @@ function homePage() {
           <div class="card">${SMALL_BALL}<h3>No rating yet</h3><p>You play socially but have no DUPR rating. Get the habits right before you start playing rated games.</p></div>
           <div class="card">${SMALL_BALL}<h3>Under 3.5</h3><p>You play regularly but keep losing the same points. Work on the shots and positions that hold you back.</p></div>
         </div>
+        <div class="callout">
+          <h2>Been playing for a while, but never had any coaching?</h2>
+          <p>Maybe you learned pickleball at a taster session, or friends introduced you to it, and you've been playing ever since without anyone showing you how. That's how most people start.</p>
+          <p>Whether you want to go up to the next level, or just fix the basics because nobody ever showed you, I'll tailor a lesson for you. Tell me how you play and what you want to improve, and we'll spend the hour on what makes the biggest difference.</p>
+          <div class="btn-row"><a class="btn" href="#book">Tell me about your game</a></div>
+        </div>
       </div>
     </section>
 

@@ -312,3 +312,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 @media (min-width: 700px) { .photo-row { grid-template-columns: 2.2fr 1fr; align-items: start; } }
 .photo-row figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 8px; }
 @media (max-width: 699px) { .photo-row figure:nth-child(2) { display: none; } }
+
+/* "Never had any coaching?" box on the home page */
+.callout { margin-top: 40px; padding: 30px 28px; border-radius: 16px; background: var(--dark); color: #fff; border-left: 6px solid #d4f03c; }
+.callout h2 { color: #fff; margin-bottom: 14px; }
+.callout p { max-width: 760px; color: rgba(255,255,255,0.88); margin-bottom: 12px; }
+.callout .btn-row { margin-top: 20px; }
+@media (max-width: 599px) { .callout { padding: 24px 20px; } }
