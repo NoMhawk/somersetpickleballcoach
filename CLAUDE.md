@@ -16,7 +16,7 @@ Website for Rich's pickleball coaching. Live at **https://www.somersetpickleball
 
 ## Folder layout and build
 - `build.js` writes every HTML page, plus `sitemap.xml`, into `site/` (Node 18+, no packages). **All wording lives in `build.js`**: edit it, never the built HTML.
-  - It writes each page's head tags (canonical, icons, link-preview tags) and schema: WebSite, SportsActivityLocation and FAQPage on the home page, Service on sessions-and-prices, BreadcrumbList on inner pages.
+  - It writes each page's head tags (canonical, icons, link-preview tags) and schema: WebSite, SportsActivityLocation (with Rich as a Person and his Pickleball England Level 1 credential) and FAQPage on the home page, Service on sessions-and-prices and the local area pages, BreadcrumbList on inner pages.
 - `scripts/check.js` checks the built pages. It must show **0 errors** before any commit. It checks titles, descriptions, one H1, canonicals, valid schema, broken links, form labels, sitemap pages, visible TODO / "Rich to update" text, no phone links, and the search-appearance files and tags (favicon, manifest, og:, logo, WebSite schema).
 - Workflow: edit `build.js`, run `node build.js`, run `node scripts/check.js`, commit, push.
 - `build.js` adds a version stamp to `style.css` and `app.js` links (`?v=<hash>`). Always rebuild after editing either.
@@ -25,7 +25,9 @@ Website for Rich's pickleball coaching. Live at **https://www.somersetpickleball
 - Preview: `python -m http.server 8080 --directory site`.
 
 ## Pages
-- `/` home, `/what-to-work-on/`, `/sessions-and-prices/`, `/areas/`, `/privacy/`, `/thank-you/` (noindex), `404.html`.
+- `/` home, `/what-to-work-on/`, `/sessions-and-prices/`, `/areas/`, `/areas/yeovil/`, `/areas/dorset/`, `/privacy/`, `/thank-you/` (noindex), `404.html`.
+- Local area pages come from the `LOCAL` list in `build.js`. Each needs its own towns and wording (no copy-paste pages). Add named venues there once Rich confirms them.
+- `sitemap.xml` lists every page without noindex. `lastmod` only changes when a page's content changes; the dates are kept in `sitemap-dates.json` (commit it).
 - The booking form (`#book`) is on home, what-to-work-on, sessions-and-prices and areas.
 
 ## Search results and link previews
