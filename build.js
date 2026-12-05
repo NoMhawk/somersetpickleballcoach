@@ -54,30 +54,18 @@ const TOPICS = [
   ['strategy', 'Match play and tactics', 'Shot choice, playing real points, and a plan for the people you play every week, including the bangers and the lobbers.'],
 ];
 
-// ---------- Drawings (line art, no photos) ----------
-const N = '#17324d', G = '#0b7a5a', Y = '#d4f03c';
-const g = (inner, stroke = N, w = 3) =>
-  `<g fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${inner}</g>`;
+// ---------- Drawings (the small ball icon) ----------
+const N = '#17324d', Y = '#d4f03c';
 const ball = (cx, cy, r, fill = Y, stroke = N) =>
   `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
   `<g fill="${stroke}"><circle cx="${cx - r / 3}" cy="${cy - r / 3}" r="${r / 7}"/><circle cx="${cx + r / 3}" cy="${cy - r / 4}" r="${r / 7}"/><circle cx="${cx}" cy="${cy + r / 3}" r="${r / 7}"/></g>`;
-const paddle = (x, y, rot, stroke) =>
-  `<g transform="translate(${x} ${y}) rotate(${rot})">` +
-  g('<rect x="-26" y="-60" width="52" height="66" rx="22"/><path d="M-6 6v34h12V6"/><path d="M-6 30h12"/>', stroke) + '</g>';
-
-const ART = {
-  // Top-down court: kitchen zones shaded, two players' positions and a ball.
-  hero: `<svg viewBox="0 0 340 280" width="340" height="280" role="img" aria-label="Drawing of a pickleball court from above with the kitchen zones shaded, a paddle and a ball">` +
-    `<rect x="40" y="20" width="200" height="240" fill="#ffffff" fill-opacity="0.04"/>` +
-    `<rect x="40" y="110" width="200" height="60" fill="${Y}" fill-opacity="0.18"/>` +
-    g('<rect x="40" y="20" width="200" height="240"/><path d="M40 140h200"/><path d="M40 110h200M40 170h200"/><path d="M140 20v90M140 170v90"/>', '#ffffff') +
-    g('<path d="M30 140h220" stroke-dasharray="2 6"/>', Y, 4) +
-    paddle(290, 200, 25, Y) + ball(290, 70, 16) + '</svg>',
-  coach: `<svg viewBox="0 0 220 180" width="220" height="180" role="img" aria-label="Drawing of a pickleball paddle and ball">` +
-    paddle(90, 120, -20, N) + ball(160, 50, 22, Y, N) +
-    g('<path d="M20 170h180"/>') + '</svg>',
-};
 const SMALL_BALL = `<svg class="icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">${ball(24, 24, 18, Y, N)}</svg>`;
+
+// Photo of Rich: WebP (full size and a smaller one for phones) with a JPEG fallback.
+// Files are in site/img/: <name>.jpg, <name>.webp and <name>-<small>.webp.
+const photo = (name, w, h, small, alt, sizes, eager = false) =>
+  `<picture><source type="image/webp" srcset="/img/${name}-${small}.webp ${small}w, /img/${name}.webp ${w}w" sizes="${sizes}">` +
+  `<img src="/img/${name}.jpg" width="${w}" height="${h}" alt="${alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture>`;
 
 // ---------- Shared pieces ----------
 const NAV = [
@@ -345,7 +333,7 @@ function homePage() {
             <a class="btn btn-ghost" href="/what-to-work-on/">What you can work on</a>
           </div>
         </div>
-        <div class="hero-art">${ART.hero}</div>
+        <figure class="hero-photo">${photo('rich-coaching', 754, 849, 480, 'Rich, pickleball coach, at the net with a paddle during a coaching session', '(min-width: 900px) 420px, 90vw', true)}</figure>
       </div>
     </section>
 
@@ -401,11 +389,10 @@ function homePage() {
           <p>I coach in the daytime, 1-to-1 or one court at a time, so you get my full attention for the whole hour. Most of my players are adults who play several times a week and want to get better: new players, players without a rating, and players under 3.5. That's the level where sorting out the fundamentals and your court positioning makes the quickest difference.</p>
           ${ticks(['Pickleball England Level 1 coach', 'Plays 3.5 and 4.0 tournaments regularly', 'Beginners and players under 3.5', `${SITE.price} an hour, 1-to-1 or up to 4 players`, 'You choose what to work on'], false)}
         </div>
-        <figure class="about-photo"><img src="/img/rich-coaching.jpg" width="640" height="721" loading="lazy" alt="Rich, pickleball coach, at the net with a paddle during a session"></figure>
+        <figure class="about-photo">${photo('rich-thumbs-up', 602, 710, 400, 'Rich giving a thumbs up on court, with his paddle held in his teeth', '(min-width: 900px) 420px, 90vw')}<figcaption>Pickleball should be fun</figcaption></figure>
       </div>
       <div class="wrap photo-row">
-        <figure><img src="/img/rich-tournament.jpg" width="1000" height="565" loading="lazy" alt="Rich jumping to hit a volley in a doubles match at the English Open"><figcaption>Competing at the English Open</figcaption></figure>
-        <figure><img src="/img/rich-thumbs-up.jpg" width="480" height="566" loading="lazy" alt="Rich giving a thumbs up with his paddle held in his teeth"><figcaption>Pickleball should be fun</figcaption></figure>
+        <figure>${photo('rich-tournament', 1280, 724, 800, 'Rich jumping to hit a volley in a doubles match at the English Open', '(min-width: 1180px) 1100px, 94vw')}<figcaption>Competing at the English Open</figcaption></figure>
       </div>
     </section>
 
