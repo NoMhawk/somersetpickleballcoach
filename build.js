@@ -565,7 +565,7 @@ ${Object.entries(TOWNS).map(([county, list]) => `        <div>
       </div>
       <div class="wrap">
         <p style="margin-top:30px">These are the main towns. The villages in between are covered too. If you are not sure whether you are close enough, put your town or postcode in the form and ask.</p>
-        <p>More about coaching in ${LOCAL.map((a) => `<a href="/areas/${a.slug}/">${a.crumb}</a>`).join(' and ')}.</p>
+        <p>More about coaching in ${LOCAL.map((a) => `<a href="/areas/${a.slug}/">${a.crumb}</a>`).join(', ').replace(/, (?=[^,]*$)/, ' and ')}.</p>
       </div>
     </section>
 
@@ -596,8 +596,30 @@ const LOCAL = [
     h1: 'Pickleball coaching in Yeovil and South Somerset',
     lead: `I'm based near Yeovil, so this is my home patch. I coach in the daytime at courts across South Somerset, 1-to-1 or one court for up to 4 players.`,
     towns: ['Yeovil', 'Martock', 'Crewkerne', 'South Petherton', 'Ilminster', 'Chard', 'Somerton', 'Langport', 'Castle Cary', 'Wincanton', 'Sherborne'],
+    townsHeading: 'Towns I cover in and around Yeovil',
     near: `Most of these towns are a short drive for me, which makes it easy to fit a session around your week, and easy to book a few sessions in a row.`,
-    others: [['dorset', 'Dorset']],
+  },
+  {
+    slug: 'sherborne', name: 'Sherborne', crumb: 'Sherborne',
+    title: 'Pickleball Lessons in Sherborne | Daytime Coaching',
+    description: `Pickleball lessons in Sherborne and nearby villages, just a few miles from Yeovil. Daytime coaching on fundamentals and court positioning. ${SITE.price} an hour per court.`,
+    h1: 'Pickleball coaching in Sherborne',
+    lead: `Sherborne is just a few miles from where I'm based near Yeovil, so it's one of the easiest places for me to coach. Daytime sessions, 1-to-1 or one court for up to 4 players.`,
+    towns: ['Sherborne', 'Milborne Port', 'Yetminster', 'Bradford Abbas', 'Stalbridge', 'Templecombe', 'Sturminster Newton', 'Yeovil'],
+    townsHeading: 'Sherborne and the villages around it',
+    near: `Because Sherborne is so close, a short session before lunch or a regular weekly slot is easy to arrange.`,
+    extra: ['A regular slot that fits your week', `If you have weekdays free, a regular session at the same time each week is the quickest way to improve. We can work through the basics one by one, then check they hold up in your games with friends.`],
+  },
+  {
+    slug: 'taunton', name: 'Taunton', crumb: 'Taunton',
+    title: 'Pickleball Lessons in Taunton | Daytime Coaching',
+    description: `Daytime pickleball lessons in Taunton, Bridgwater, Wellington and nearby. 1-to-1 or up to 4 players on one court. Sharpen your fundamentals and court positioning.`,
+    h1: 'Pickleball coaching in Taunton',
+    lead: `I coach in Taunton and the towns around it in the daytime, 1-to-1 or one court for up to 4 players. It's within an hour of where I'm based near Yeovil.`,
+    towns: ['Taunton', 'Bridgwater', 'Wellington', 'North Petherton', 'Ilminster', 'Langport', 'Chard'],
+    townsHeading: 'Taunton and the towns nearby',
+    near: `Taunton is a bit further for me than South Somerset, so it works best if you book with a partner or a group and share the court.`,
+    extra: ['Bring your regular four', `If you play with the same three people every week, book a court together. It's the same ${SITE.price} an hour for 1 to 4 players, so it costs each of you less, and we can work on the doubles positions you actually play.`],
   },
   {
     slug: 'dorset', name: 'Dorset', crumb: 'Dorset',
@@ -606,8 +628,8 @@ const LOCAL = [
     h1: 'Pickleball coaching in Dorset',
     lead: `I'm based just over the border near Yeovil, so West and North Dorset are close by. I coach in the daytime, 1-to-1 or one court for up to 4 players.`,
     towns: TOWNS.Dorset,
+    townsHeading: 'Towns I cover in Dorset',
     near: `Sherborne is only a few miles from Yeovil. Dorchester, Bridport and Weymouth are further, but still within about an hour, so a regular session works well if you book with friends and share the court.`,
-    others: [['yeovil', 'Yeovil and South Somerset']],
   },
 ];
 
@@ -625,12 +647,19 @@ function localPage(a) {
 
     <section class="section">
       <div class="wrap">
-        <h2>Towns I cover ${a.slug === 'dorset' ? 'in Dorset' : 'in and around Yeovil'}</h2>
+        <h2>${a.townsHeading}</h2>
         ${towns(a.towns)}
         <p style="margin-top:18px">${a.near} If your town isn't listed, put it in the form and ask.</p>
       </div>
     </section>
-
+${a.extra ? `
+    <section class="section">
+      <div class="wrap">
+        <h2>${a.extra[0]}</h2>
+        <p>${a.extra[1]}</p>
+      </div>
+    </section>
+` : ''}
     <section class="section section-alt">
       <div class="wrap">
         <h2>Get the basics right and win more games</h2>
@@ -653,7 +682,7 @@ function localPage(a) {
       <div class="wrap">
         <h2>Your coach</h2>
         <p>I'm ${SITE.coach}, a Level 1 coach with Pickleball England. I compete regularly in 3.5 and 4.0 tournaments, so I still play the shots I coach under real match pressure.</p>
-        <p>Also nearby: ${a.others.map(([s, n]) => `<a href="/areas/${s}/">${n}</a>`).join(', ')}, or <a href="/areas/">all the areas I cover</a>.</p>
+        <p>I also coach in ${LOCAL.filter((o) => o !== a).map((o) => `<a href="/areas/${o.slug}/">${o.crumb}</a>`).join(', ')}, and <a href="/areas/">all these areas</a>.</p>
       </div>
     </section>
 
