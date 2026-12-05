@@ -6,6 +6,7 @@ Website for Rich's pickleball coaching. Live at **https://www.somersetpickleball
 - **Coach: Rich**, a Level 1 coach with Pickleball England. Based near Yeovil. Competes regularly in 3.5 and 4.0 tournaments (from Rich, 2 Dec 2026). Rich wants both points emphasised.
 - The price note says "a group of 4 pays £10 each": update it by hand if the price changes.
 - **Audience:** new players, players with no DUPR rating, and players rated under 3.5 DUPR.
+- **Main audience (from Rich, 4 Dec 2026):** adults aged about 35 to 60, often retired or with weekdays free, with money to spend, who play regularly and want to get better and beat the friends they play with. Coaching focus: the fundamentals and court positioning. The copy speaks to them without naming ages.
 - **Daytime coaching only.** 1-to-1, or one court for 2 to 4 players.
 - **Price: £40 an hour per court, plus court hire.** Same price for 1 to 4 players. Court hire is paid to the venue.
 - **Players choose what to work on** (the `TOPICS` list in `build.js`, also the tick boxes on the booking form).
