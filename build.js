@@ -41,17 +41,17 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 // Each one is a tick box on the booking form, so players choose the focus of their session.
 const TOPICS = [
   ['starting', 'Getting started', 'New to the game? Grip, ready position, the basic strokes, and how a game works from the first serve.'],
-  ['serve', 'Serve and return', 'A serve you can rely on under pressure, and a deep return that gives you time to get to the kitchen line.'],
+  ['serve', 'Serve and return', 'A serve you can rely on when the score is close, and a deep return that gives you time to get to the kitchen line.'],
   ['third', 'Third shot drop', 'The shot that gets the serving team to the net. When to drop, when to drive, and how to stop popping it up.'],
   ['dinking', 'Dinking', 'Soft hands, patience and placement. Cross-court and straight dinks, and how to wait for the ball to attack.'],
   ['resets', 'Volleys and resets', 'Blocking hard shots back into the kitchen, punch volleys, and staying calm when the ball speeds up.'],
-  ['transition', 'Getting to the kitchen line', 'Moving through the transition zone, the split step, and not getting stuck at the back.'],
-  ['doubles', 'Doubles positioning', 'Moving as a pair, who takes the middle, covering lobs, and the basics of stacking.'],
+  ['transition', 'Getting to the kitchen line', 'Moving through the transition zone, the split step, and not getting stuck at the back while your opponents take the net.'],
+  ['doubles', 'Court positioning in doubles', 'Where to stand, moving as a pair, who takes the middle, covering lobs, and the basics of stacking.'],
   ['rules', 'Rules and scoring', 'Calling the score, the kitchen rules, faults, and the questions that start arguments at club sessions.'],
   ['lobs', 'Lobs and overheads', 'When a lob is a good idea, how to hit one, and how to deal with one coming at you.'],
   ['drives', 'Drives and passing shots', 'Hitting with pace and purpose, and choosing the right moment to speed the ball up.'],
   ['footwork', 'Footwork and movement', 'Balance, getting set before you hit, and moving well without wasting energy.'],
-  ['strategy', 'Match play and tactics', 'Playing real points, shot choice, and plans for playing against bangers and lobbers.'],
+  ['strategy', 'Match play and tactics', 'Shot choice, playing real points, and a plan for the people you play every week, including the bangers and the lobbers.'],
 ];
 
 // ---------- Drawings (the small ball icon) ----------
@@ -101,7 +101,7 @@ function footer() {
       <div class="cols">
         <div>
           <h2>${SITE.name}</h2>
-          <p>Daytime pickleball coaching for beginners and players rated under 3.5, within about an hour of Yeovil. ${SITE.price} an hour per court, plus court hire.</p>
+          <p>Daytime pickleball coaching for regular players who want to get better, and for beginners. Within about an hour of Yeovil. ${SITE.price} an hour per court, plus court hire.</p>
           <p>Email: <a href="mailto:${SITE.email}">${SITE.email}</a></p>
         </div>
         <div>
@@ -266,17 +266,19 @@ const priceBoxes = () => `<div class="prices">
 const steps = () => `<ol class="steps">
           <li><h3>Pick what to work on</h3><p>Use the form to tell me who is playing, your level, and the parts of your game you want to improve.</p></li>
           <li><h3>Agree a time and a court</h3><p>I'll reply by email to agree a daytime slot and a court that suits you, within about an hour of Yeovil.</p></li>
-          <li><h3>Play and improve</h3><p>The hour is built around what you picked, so it goes on the things that make the biggest difference to your games.</p></li>
+          <li><h3>Play and improve</h3><p>The hour is built around what you picked, so it goes on the things that make the biggest difference. Then take it into your next game with your usual group.</p></li>
         </ol>`;
 const topicCards = (list) => `<div class="grid grid-3">
 ${list.map(([, h, p]) => `          <div class="card">${SMALL_BALL}<h3>${h}</h3><p>${p}</p></div>`).join('\n')}
         </div>`;
 
 const FAQ_COMMON = [
-  ['Who is the coaching for?', 'Players who are new to pickleball, players without a DUPR rating, and players rated under 3.5. If you are not sure where you fit, tick "Not sure" on the form.'],
+  ['Who is the coaching for?', 'Mostly adults who play regularly, often several times a week, and want to get better. Many have their weekdays free. I coach players who are new to pickleball, players without a DUPR rating, and players rated under 3.5. If you are not sure where you fit, tick "Not sure" on the form.'],
+  ['I\'ve played for years without lessons. Will coaching still help?', 'Usually, yes. Most people learn from friends or at club sessions, and pick up a few habits that quietly cost them points. Tell me how you play and what keeps going wrong, and we\'ll spend the hour on what makes the biggest difference.'],
+  ['Can you help me beat the people I play every week?', 'That\'s what a lot of players want, and it\'s a good goal. Sound fundamentals and good court positioning win more points at club level than anything flashy. Tell me how your usual opponents play, and we can work on a plan for them.'],
   ['What is DUPR?', 'DUPR is the rating system many pickleball players and clubs use. It gives each player a number based on their match results. You don\'t need a rating to book: plenty of the players I coach won\'t have one.'],
   ['How much does it cost?', `${SITE.price} an hour per court, plus court hire. The price is the same for 1 to 4 players.`],
-  ['Can I bring friends?', 'Yes. Up to 4 players can share one court for the same price, so a group of 4 is a cheap way to get coaching together. Your regular doubles partner is welcome too.'],
+  ['Can I bring friends?', 'Yes. Up to 4 players can share one court for the same price, so the cost is split between you. Your regular doubles partner is welcome too.'],
   ['When are sessions?', 'In the daytime. Tell me the days and times that suit you in the form and we\'ll find a slot.'],
   ['Where are sessions?', 'At a court within about an hour of Yeovil. We agree the venue together. If you already play somewhere, I can usually come to you.'],
   ['Are you qualified?', `Yes. I'm a Level 1 coach with Pickleball England, and I compete regularly in 3.5 and 4.0 tournaments.`],
@@ -297,8 +299,8 @@ function homePage() {
   const body = `    <section class="hero">
       <div class="wrap">
         <div>
-          <h1>Pickleball coaching for beginners and <span class="accent">improvers</span></h1>
-          <p class="lead">Daytime coaching within about an hour of Yeovil, for new players and players rated under 3.5. I'm ${SITE.coach}, a Pickleball England Level 1 coach who competes regularly in 3.5 and 4.0 tournaments. Book 1-to-1 or bring up to 3 friends, and choose what you want to work on.</p>
+          <h1>Pickleball coaching to help you <span class="accent">win more of your games</span></h1>
+          <p class="lead">You play every week and you love it. Now you want to get better, and maybe start beating the people you play with. I'm ${SITE.coach}, a Pickleball England Level 1 coach who competes regularly in 3.5 and 4.0 tournaments. I coach in the daytime, within about an hour of Yeovil, and I focus on the fundamentals and court positioning that win most points. Book 1-to-1 or bring up to 3 friends.</p>
           <ul class="facts">
             <li>${SITE.price} an hour per court: 1-to-1 or up to 4 players</li>
             <li>Pickleball England Level 1 coach</li>
@@ -317,11 +319,11 @@ function homePage() {
     <section class="section">
       <div class="wrap">
         <h2>Who it's for</h2>
-        <p class="section-intro">Coaching for the players club sessions often leave behind: the ones still learning, or stuck at the same level.</p>
+        <p class="section-intro">Most of the people I coach play regularly and have time during the week: retired, working flexible hours, or just keeping weekdays free for the things they enjoy. They don't want to play like a professional. They want to play better than they do now.</p>
         <div class="grid grid-3">
-          <div class="card">${SMALL_BALL}<h3>New to pickleball</h3><p>Never played, or only had a go a few times? Learn the rules, the scoring and the basic shots properly from the start.</p></div>
-          <div class="card">${SMALL_BALL}<h3>No rating yet</h3><p>You play socially but have no DUPR rating. Get the habits right before you start playing rated games.</p></div>
-          <div class="card">${SMALL_BALL}<h3>Under 3.5</h3><p>You play regularly but keep losing the same points. Work on the shots and positions that hold you back.</p></div>
+          <div class="card">${SMALL_BALL}<h3>Regular players</h3><p>You play with the same group most weeks and the results don't change much. Find out why you lose the points you lose, and fix it.</p></div>
+          <div class="card">${SMALL_BALL}<h3>No rating, or under 3.5</h3><p>You play socially, with or without a DUPR rating. Tighten up the basics before you start playing tournaments or rated games.</p></div>
+          <div class="card">${SMALL_BALL}<h3>New to pickleball</h3><p>Just started, or only had a go a few times? Learn the rules, the scoring and the basic shots properly from the start.</p></div>
         </div>
         <div class="callout">
           <h2>Been playing for a while, but never had any coaching?</h2>
@@ -334,14 +336,22 @@ function homePage() {
 
     <section class="section section-alt">
       <div class="wrap">
-        <h2>You choose what to work on</h2>
-        <p class="section-intro">Every session is built around the things you pick. Some of the most popular:</p>
-        ${topicCards(TOPICS.filter(([k]) => ['serve', 'third', 'dinking', 'resets', 'doubles', 'rules'].includes(k)))}
-        <p style="margin-top:24px"><a href="/what-to-work-on/">See everything you can work on →</a></p>
+        <h2>Win more points without hitting harder</h2>
+        <p class="section-intro">At club level, most points aren't won by brilliant shots. They're lost: a ball into the net, a return that pops up, or a player standing in the wrong place. Cut those out and you win more games, with less running about.</p>
+        ${ticks(['Fundamentals that hold up when the score is close', 'Court positioning: where to stand, and when to move', 'Shot choice: when to be patient and when to attack', 'Moving as a pair with your doubles partner', 'Getting to the kitchen line, and staying there', 'A plan for the players you face every week'])}
       </div>
     </section>
 
     <section class="section">
+      <div class="wrap">
+        <h2>You choose what to work on</h2>
+        <p class="section-intro">Every session is built around the things you pick. These are where most of my players start:</p>
+        ${topicCards(TOPICS.filter(([k]) => ['serve', 'third', 'dinking', 'transition', 'doubles', 'strategy'].includes(k)))}
+        <p style="margin-top:24px"><a href="/what-to-work-on/">See everything you can work on →</a></p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
       <div class="wrap">
         <h2>Simple prices</h2>
         ${priceBoxes()}
@@ -349,13 +359,13 @@ function homePage() {
       </div>
     </section>
 
-    <section class="section section-alt">
+    <section class="section">
       <div class="wrap about">
         <div>
           <h2>About your coach</h2>
           <p>I'm ${SITE.coach}, a Level 1 coach with Pickleball England, based near Yeovil.</p>
           <p>I also compete regularly in 3.5 and 4.0 tournaments. That means I still play the shots I coach under real match pressure, and I know what it takes to move up from where you are now.</p>
-          <p>I coach in the daytime, 1-to-1 or one court at a time, so every player gets proper attention. My focus is beginners and players rated under 3.5: the level where good coaching makes the quickest difference.</p>
+          <p>I coach in the daytime, 1-to-1 or one court at a time, so you get my full attention for the whole hour. Most of my players are adults who play several times a week and want to get better: new players, players without a rating, and players under 3.5. That's the level where sorting out the fundamentals and your court positioning makes the quickest difference.</p>
           ${ticks(['Pickleball England Level 1 coach', 'Plays 3.5 and 4.0 tournaments regularly', 'Beginners and players under 3.5', `${SITE.price} an hour, 1-to-1 or up to 4 players`, 'You choose what to work on'], false)}
         </div>
         <figure class="about-photo">${photo('rich-thumbs-up', 602, 710, 400, 'Rich giving a thumbs up on court, with his paddle held in his teeth', '(min-width: 900px) 420px, 90vw')}<figcaption>Pickleball should be fun</figcaption></figure>
@@ -365,7 +375,7 @@ function homePage() {
       </div>
     </section>
 
-    <section class="section">
+    <section class="section section-alt">
       <div class="wrap">
         <h2>Where I coach</h2>
         <p class="section-intro">Courts within about an hour of Yeovil, across Somerset and Dorset.</p>
@@ -374,14 +384,14 @@ function homePage() {
       </div>
     </section>
 
-    <section class="section section-alt">
+    <section class="section">
       <div class="wrap">
         <h2>How it works</h2>
         ${steps()}
       </div>
     </section>
 
-    <section class="section">
+    <section class="section section-alt">
       <div class="wrap">
         <h2>Questions</h2>
         ${faq(FAQ_COMMON)}
@@ -420,7 +430,7 @@ function topicsPage() {
     <section class="section">
       <div class="wrap">
         <h2>Shots, movement and tactics</h2>
-        <p class="section-intro">Pick one thing to really nail, or two or three that go together. Not sure? Tell me what keeps going wrong in your games and I'll suggest where to start.</p>
+        <p class="section-intro">Pick one thing to really nail, or two or three that go together. Not sure? Tell me what keeps going wrong in your games, or how your usual opponents beat you, and I'll suggest where to start. For most regular players, it's the fundamentals and court positioning.</p>
         ${topicCards(TOPICS)}
       </div>
     </section>
@@ -430,14 +440,14 @@ function topicsPage() {
         <h2>Good pairings for one session</h2>
         <p class="section-intro">An hour goes quickly. These go well together:</p>
         ${ticks(['Serve and return, then getting to the kitchen line', 'Third shot drop, then the transition zone', 'Dinking, then resets when the ball speeds up',
-          'Doubles positioning, then match play', 'Getting started, then rules and scoring', 'Drives, then lobs and overheads'])}
+          'Court positioning, then match play', 'Getting started, then rules and scoring', 'Drives, then lobs and overheads'])}
       </div>
     </section>
 
     <section class="section">
       <div class="wrap">
         <h2>Coaching as a group</h2>
-        <p>With 2 to 4 players on one court, we can work on doubles the way you actually play it: positioning, moving as a pair and real points. It is also the same ${SITE.price} an hour, so the cost is shared. See <a href="/sessions-and-prices/">sessions and prices</a>.</p>
+        <p>With 2 to 4 players on one court, we can work on doubles the way you actually play it: positioning, moving as a pair and real points. Bring your regular partner and sort out your side of the court together. It is also the same ${SITE.price} an hour, so the cost is shared. See <a href="/sessions-and-prices/">sessions and prices</a>.</p>
       </div>
     </section>
 
@@ -472,12 +482,12 @@ function sessionsPage() {
       <div class="wrap grid grid-2">
         <div class="card">
           <h3>1-to-1 coaching</h3>
-          <p>The whole hour is about your game. Good for beginners who want a solid start, and for players who want to fix one thing properly.</p>
+          <p>The whole hour is about your game. Good for regular players who want to fix one thing properly before their next game, and for beginners who want a solid start.</p>
           ${ticks(['All the attention on you', 'Plenty of balls hit in an hour', 'Easy to see progress'], false)}
         </div>
         <div class="card">
           <h3>One court, 2 to 4 players</h3>
-          <p>Bring your doubles partner or a group of friends. We work on the shots you chose, then put them into real doubles play.</p>
+          <p>Bring your doubles partner or a group of friends. We work on the shots and positions you chose, then put them into real doubles play.</p>
           ${ticks(['Same price, shared between you', 'Practise doubles as you play it', 'Good for partners and club friends'], false)}
         </div>
       </div>
