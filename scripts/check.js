@@ -113,6 +113,13 @@ const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
 for (const m of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
   if (!exists(m[1].slice(ORIGIN.length) || '/')) err('sitemap.xml', `lists missing page ${m[1]}`);
 }
+const listed = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
+for (const file of pages) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, '/');
+  if (/<meta name="robots" content="noindex">/.test(fs.readFileSync(file, 'utf8'))) continue;
+  const url = ORIGIN + '/' + rel.replace(/index\.html$/, '');
+  if (!listed.has(url)) err('sitemap.xml', `missing indexable page ${url}`);
+}
 if (!fs.existsSync(path.join(ROOT, '404.html'))) err('404.html', 'missing (Cloudflare would serve the home page for unknown URLs)');
 
 console.log(`\n${pages.length} pages checked: ${errors} error(s), ${warnings} warning(s)`);

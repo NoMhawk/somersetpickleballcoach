@@ -235,13 +235,34 @@ function head({ title, description, urlPath, noindex = false, schema = [] }) {
 }
 
 const ORG_ID = SITE.url + '/#org';
-const areaServed = ALL_TOWNS.map((t) => ({ '@type': 'City', name: t }));
-const breadcrumb = (urlPath, name) => ({
+const COACH_ID = SITE.url + '/#rich';
+// Somerset and Dorset as counties, a rough one-hour circle around Yeovil, and each named town.
+const YEOVIL_GEO = { '@type': 'GeoCoordinates', latitude: 50.9421, longitude: -2.6336 };
+const county = (name) => ({ '@type': 'AdministrativeArea', name: `${name}, England` });
+const townPlace = (t) => ({ '@type': 'City', name: t });
+const areaServed = [county('Somerset'), county('Dorset'),
+  { '@type': 'GeoCircle', geoMidpoint: YEOVIL_GEO, geoRadius: 55000 }, ...ALL_TOWNS.map(townPlace)];
+// Who the coaching is for (used in Service schema).
+const AUDIENCE = { '@type': 'PeopleAudience', audienceType: 'New pickleball players, players with no DUPR rating, and players rated under 3.5 DUPR' };
+// Rich as a person: only facts he has confirmed (Level 1 coach with Pickleball England, plays 3.5 and 4.0 tournaments).
+const coachSchema = {
+  '@type': 'Person', '@id': COACH_ID, name: SITE.coach, jobTitle: 'Pickleball coach',
+  image: SITE.url + '/img/rich-coaching.jpg', worksFor: { '@id': SITE.url + '/#org' },
+  hasCredential: { '@type': 'EducationalOccupationalCredential', name: 'Pickleball England Level 1 coach',
+    credentialCategory: 'Coaching qualification', recognizedBy: { '@type': 'Organization', name: 'Pickleball England' } },
+  knowsAbout: ['Pickleball', ...TOPICS.map(([, label]) => label)],
+};
+// Breadcrumb: pass [path, name] pairs after Home, e.g. breadcrumb(['/areas/', 'Areas'], ['/areas/yeovil/', 'Yeovil']).
+const breadcrumb = (...trail) => ({
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' },
-    { '@type': 'ListItem', position: 2, name, item: SITE.url + urlPath },
-  ],
+  itemListElement: [['/', 'Home'], ...trail].map(([u, name], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE.url + u })),
+});
+// Coaching service, optionally for one area.
+const serviceSchema = (urlPath, served = areaServed, name = 'Pickleball coaching') => ({
+  '@context': 'https://schema.org', '@type': 'Service', name, serviceType: 'Pickleball coaching',
+  url: SITE.url + urlPath, provider: { '@id': ORG_ID }, areaServed: served, audience: AUDIENCE,
+  offers: { '@type': 'Offer', price: '40', priceCurrency: 'GBP', description: 'Per hour per court, for 1 to 4 players. Court hire is extra.',
+    priceSpecification: { '@type': 'UnitPriceSpecification', price: '40', priceCurrency: 'GBP', unitCode: 'HUR', unitText: 'hour per court' } },
 });
 
 function page({ urlPath, title, description, body, noindex, schema }) {
@@ -294,8 +315,8 @@ const faqSchema = (list) => ({
 
 // ---------- Home ----------
 function homePage() {
-  const title = 'Pickleball Coaching in Somerset for Beginners and Improvers';
-  const description = `Daytime pickleball coaching near Yeovil for beginners and players under 3.5 DUPR. 1-to-1 or up to 4 players, ${SITE.price} an hour plus court hire. Level 1 coach.`;
+  const title = 'Pickleball Coach in Somerset | Lessons Near Yeovil';
+  const description = `Daytime pickleball lessons near Yeovil with a Pickleball England Level 1 coach. Sharpen your fundamentals and court positioning, and win more games.`;
   const body = `    <section class="hero">
       <div class="wrap">
         <div>
@@ -403,14 +424,16 @@ ${bookSection()}`;
     urlPath: '/', title, description, body,
     schema: [
       { '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE.url + '/#website', name: SITE.name,
-        alternateName: SITE.domain, url: SITE.url + '/', publisher: { '@id': ORG_ID } },
+        alternateName: SITE.domain, url: SITE.url + '/', inLanguage: 'en-GB', publisher: { '@id': ORG_ID } },
       { '@context': 'https://schema.org', '@type': 'SportsActivityLocation', '@id': ORG_ID, name: SITE.name,
         url: SITE.url + '/', description, sport: 'Pickleball',
         logo: { '@type': 'ImageObject', url: SITE.url + '/logo-512.png', width: 512, height: 512 },
         image: [SITE.url + '/img/rich-coaching.jpg', SITE.url + '/og-image.png'], email: SITE.email,
         priceRange: `${SITE.price} per hour per court, plus court hire`,
         address: { '@type': 'PostalAddress', addressLocality: 'Yeovil', addressRegion: 'Somerset', addressCountry: 'GB' },
-        areaServed },
+        areaServed, knowsAbout: coachSchema.knowsAbout, employee: coachSchema,
+        makesOffer: { '@type': 'Offer', price: '40', priceCurrency: 'GBP', description: 'Pickleball coaching, per hour per court for 1 to 4 players. Court hire is extra.',
+          itemOffered: { '@type': 'Service', name: 'Pickleball coaching', url: SITE.url + '/sessions-and-prices/' } } },
       faqSchema(FAQ_COMMON),
     ],
   });
@@ -453,9 +476,9 @@ function topicsPage() {
 
 ${bookSection()}`;
   return page({
-    urlPath: '/what-to-work-on/', title: 'What You Can Work On: Pickleball Coaching Near Yeovil',
-    description: 'Choose what your pickleball coaching session covers: serve and return, third shot drop, dinking, resets, doubles positioning, rules and more. Near Yeovil.',
-    body, schema: [breadcrumb('/what-to-work-on/', 'What to work on')],
+    urlPath: '/what-to-work-on/', title: 'Pickleball Fundamentals and Court Positioning | Yeovil',
+    description: 'Choose what your pickleball lesson covers: serve and return, third shot drop, dinking, resets, getting to the kitchen line and doubles positioning. Near Yeovil.',
+    body, schema: [breadcrumb(['/what-to-work-on/', 'What to work on'])],
   });
 }
 
@@ -516,13 +539,9 @@ function sessionsPage() {
 
 ${bookSection()}`;
   return page({
-    urlPath: '/sessions-and-prices/', title: 'Pickleball Coaching Sessions and Prices | Somerset',
-    description: `Pickleball coaching at ${SITE.price} an hour per court plus court hire, 1-to-1 or 2 to 4 players for the same price. Daytime sessions within about an hour of Yeovil.`,
-    body, schema: [{
-      '@context': 'https://schema.org', '@type': 'Service', name: 'Pickleball coaching', serviceType: 'Pickleball coaching',
-      url: SITE.url + '/sessions-and-prices/', provider: { '@id': ORG_ID }, areaServed,
-      offers: { '@type': 'Offer', price: '40', priceCurrency: 'GBP', description: 'Per hour per court, for 1 to 4 players. Court hire is extra.' },
-    }, breadcrumb('/sessions-and-prices/', 'Sessions and prices')],
+    urlPath: '/sessions-and-prices/', title: 'Pickleball Lesson Prices in Somerset | £40 an Hour per Court',
+    description: `Pickleball lessons at ${SITE.price} an hour per court plus court hire, 1-to-1 or 2 to 4 players for the same price. Daytime sessions within about an hour of Yeovil.`,
+    body, schema: [serviceSchema('/sessions-and-prices/'), breadcrumb(['/sessions-and-prices/', 'Sessions and prices'])],
   });
 }
 
@@ -546,6 +565,7 @@ ${Object.entries(TOWNS).map(([county, list]) => `        <div>
       </div>
       <div class="wrap">
         <p style="margin-top:30px">These are the main towns. The villages in between are covered too. If you are not sure whether you are close enough, put your town or postcode in the form and ask.</p>
+        <p>More about coaching in ${LOCAL.map((a) => `<a href="/areas/${a.slug}/">${a.crumb}</a>`).join(' and ')}.</p>
       </div>
     </section>
 
@@ -558,9 +578,90 @@ ${Object.entries(TOWNS).map(([county, list]) => `        <div>
 
 ${bookSection()}`;
   return page({
-    urlPath: '/areas/', title: 'Pickleball Coaching Within an Hour of Yeovil | Areas',
-    description: 'Daytime pickleball coaching within about an hour of Yeovil: Sherborne, Crewkerne, Chard, Street, Wells, Taunton, Dorchester, Bridport and more.',
-    body, schema: [breadcrumb('/areas/', 'Areas')],
+    urlPath: '/areas/', title: 'Pickleball Coaching Across Somerset and Dorset | Areas',
+    description: 'Daytime pickleball lessons within about an hour of Yeovil: Sherborne, Crewkerne, Chard, Street, Wells, Taunton, Dorchester, Bridport and the villages between.',
+    body, schema: [breadcrumb(['/areas/', 'Areas'])],
+  });
+}
+
+
+// ---------- Local area pages ----------
+// One page per area, each with its own towns and wording, so they aren't copies of each other.
+// No named venues yet: courts are agreed with each player. Add venues here once Rich confirms them.
+const LOCAL = [
+  {
+    slug: 'yeovil', name: 'Yeovil', crumb: 'Yeovil and South Somerset',
+    title: 'Pickleball Lessons in Yeovil and South Somerset',
+    description: `Pickleball lessons in Yeovil, Martock, Crewkerne, Ilminster, Somerton and nearby. Daytime coaching on fundamentals and court positioning. ${SITE.price} an hour per court.`,
+    h1: 'Pickleball coaching in Yeovil and South Somerset',
+    lead: `I'm based near Yeovil, so this is my home patch. I coach in the daytime at courts across South Somerset, 1-to-1 or one court for up to 4 players.`,
+    towns: ['Yeovil', 'Martock', 'Crewkerne', 'South Petherton', 'Ilminster', 'Chard', 'Somerton', 'Langport', 'Castle Cary', 'Wincanton', 'Sherborne'],
+    near: `Most of these towns are a short drive for me, which makes it easy to fit a session around your week, and easy to book a few sessions in a row.`,
+    others: [['dorset', 'Dorset']],
+  },
+  {
+    slug: 'dorset', name: 'Dorset', crumb: 'Dorset',
+    title: 'Pickleball Coaching in Dorset | Sherborne, Dorchester, Bridport',
+    description: `Daytime pickleball lessons in Dorset: Sherborne, Dorchester, Bridport, Weymouth, Blandford and nearby. Improve your fundamentals and court positioning.`,
+    h1: 'Pickleball coaching in Dorset',
+    lead: `I'm based just over the border near Yeovil, so West and North Dorset are close by. I coach in the daytime, 1-to-1 or one court for up to 4 players.`,
+    towns: TOWNS.Dorset,
+    near: `Sherborne is only a few miles from Yeovil. Dorchester, Bridport and Weymouth are further, but still within about an hour, so a regular session works well if you book with friends and share the court.`,
+    others: [['yeovil', 'Yeovil and South Somerset']],
+  },
+];
+
+function localPage(a) {
+  const urlPath = `/areas/${a.slug}/`;
+  const focus = TOPICS.filter(([k]) => ['serve', 'third', 'transition', 'doubles', 'dinking', 'strategy'].includes(k));
+  const body = `    <section class="banner">
+      <div class="wrap">
+        <p class="crumbs"><a href="/">Home</a> › <a href="/areas/">Areas</a> › ${a.crumb}</p>
+        <h1>${a.h1}</h1>
+        <p class="lead">${a.lead}</p>
+        <div class="btn-row"><a class="btn" href="#book">Book a session</a></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Towns I cover ${a.slug === 'dorset' ? 'in Dorset' : 'in and around Yeovil'}</h2>
+        ${towns(a.towns)}
+        <p style="margin-top:18px">${a.near} If your town isn't listed, put it in the form and ask.</p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="wrap">
+        <h2>Get the basics right and win more games</h2>
+        <p class="section-intro">Lots of players play every week with the same group. The quickest way to start winning those games is solid fundamentals and knowing where to stand. These are the things players ask for most:</p>
+        ${topicCards(focus)}
+        <p style="margin-top:24px"><a href="/what-to-work-on/">See everything you can work on →</a></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Courts and prices</h2>
+        <p>We agree the court together. If you already play at a leisure centre, club or village hall in the area, I can usually come there. If not, I'll suggest a court near you when I reply.</p>
+        ${priceBoxes()}
+        <p style="margin-top:12px"><a href="/sessions-and-prices/">More about sessions and prices →</a></p>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="wrap">
+        <h2>Your coach</h2>
+        <p>I'm ${SITE.coach}, a Level 1 coach with Pickleball England. I compete regularly in 3.5 and 4.0 tournaments, so I still play the shots I coach under real match pressure.</p>
+        <p>Also nearby: ${a.others.map(([s, n]) => `<a href="/areas/${s}/">${n}</a>`).join(', ')}, or <a href="/areas/">all the areas I cover</a>.</p>
+      </div>
+    </section>
+
+${bookSection()}`;
+  const served = a.towns.map(townPlace);
+  return page({
+    urlPath, title: a.title, description: a.description, body,
+    schema: [serviceSchema(urlPath, served, `Pickleball coaching in ${a.crumb}`), breadcrumb(['/areas/', 'Areas'], [urlPath, a.crumb])],
   });
 }
 
@@ -616,6 +717,7 @@ const files = {
   'what-to-work-on/index.html': topicsPage(),
   'sessions-and-prices/index.html': sessionsPage(),
   'areas/index.html': areasPage(),
+  ...Object.fromEntries(LOCAL.map((a) => [`areas/${a.slug}/index.html`, localPage(a)])),
   // These pages have no booking form, so the menu button goes to the home page form.
   'privacy/index.html': toHomeForm(privacy),
   'thank-you/index.html': toHomeForm(thankYou),
@@ -628,11 +730,24 @@ for (const [rel, html] of Object.entries(files)) {
   fs.writeFileSync(out, html);
 }
 
-// Sitemap: every indexable page.
+// Sitemap: every indexable page. lastmod only moves when a page's content changes
+// (Google ignores lastmod if it changes on every build). Dates are kept in sitemap-dates.json.
 const today = new Date().toISOString().slice(0, 10);
-const urls = ['/', '/what-to-work-on/', '/sessions-and-prices/', '/areas/', '/privacy/'];
+const DATES_FILE = path.join(__dirname, 'sitemap-dates.json');
+const dates = fs.existsSync(DATES_FILE) ? JSON.parse(fs.readFileSync(DATES_FILE, 'utf8')) : {};
+const urls = Object.keys(files)
+  .filter((rel) => !/<meta name="robots" content="noindex">/.test(files[rel]))
+  .map((rel) => '/' + rel.replace(/index\.html$/, ''));
+const newDates = {};
+for (const u of urls) {
+  const rel = u.slice(1) + 'index.html';
+  // Ignore the CSS/JS version stamps, so a style change doesn't count as new content.
+  const hash = crypto.createHash('md5').update(files[rel].replace(/\?v=[0-9a-f]+/g, '')).digest('hex').slice(0, 12);
+  newDates[u] = dates[u] && dates[u].hash === hash ? dates[u] : { hash, lastmod: today };
+}
+fs.writeFileSync(DATES_FILE, JSON.stringify(newDates, null, 2) + '\n');
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  urls.map((u) => `  <url><loc>${SITE.url}${u}</loc><lastmod>${today}</lastmod></url>`).join('\n') + '\n</urlset>\n');
+  urls.map((u) => `  <url><loc>${SITE.url}${u}</loc><lastmod>${newDates[u].lastmod}</lastmod></url>`).join('\n') + '\n</urlset>\n');
 
 console.log(`Built ${Object.keys(files).length} pages and sitemap.xml (${urls.length} URLs) into site/`);
