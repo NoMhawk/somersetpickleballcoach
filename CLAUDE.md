@@ -34,9 +34,9 @@ Website for Rich's pickleball coaching. Live at **https://www.somersetpickleball
 ## Search results and link previews
 - Colours: navy `#17324d`, green `#0b7a5a`, ball yellow `#d4f03c`.
 - `favicon.svg` is a pickleball. The icons and `og-image.png` are made from it by:
-  `python "D:\storage\Claude\Move Domains\tools\make_icons.py" --svg site/favicon.svg --out site --bg "#17324d" --accent "#d4f03c" --card-title "Somerset Pickleball Coach" --card-sub "Coaching for beginners and improvers near Yeovil"`
+  `python "D:\Claude\Website-Manager\move-domains\tools\make_icons.py" --svg site/favicon.svg --out site --bg "#17324d" --accent "#d4f03c" --card-title "Somerset Pickleball Coach" --card-sub "Coaching for beginners and improvers near Yeovil"`
 - The tags are written by `build.js`. Don't run `search_tags.py` here.
-- Check live: `node "D:\storage\Claude\Check Sites\scripts\search-appearance.mjs" somersetpickleballcoach.com`.
+- Check live: `node "D:\Claude\Website-Manager\check-sites\scripts\search-appearance.mjs" somersetpickleballcoach.com`.
 
 ## Working style
 - Plain English, short sentences, UK spelling. First person ("I") as Rich.
@@ -64,4 +64,4 @@ Website for Rich's pickleball coaching. Live at **https://www.somersetpickleball
 ## Analytics and search
 - Cloudflare Web Analytics, automatic setup ("Enable"). No script in the code, no cookies.
 - Google Search Console: domain property `somersetpickleballcoach.com`, verified by a `google-site-verification` TXT record in Cloudflare DNS. **Do not delete it.** Sitemap `https://www.somersetpickleballcoach.com/sitemap.xml` submitted 1 Dec 2026.
-- Daily checks: `D:\storage\Claude\Check Sites\sites\somersetpickleballcoach.com.md`.
+- Daily checks: `D:\Claude\Website-Manager\check-sites\sites\somersetpickleballcoach.com.md`.
