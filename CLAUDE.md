@@ -26,7 +26,7 @@ Website for Rich's pickleball coaching. Live at **https://www.somersetpickleball
 - Preview: `python -m http.server 8080 --directory site`.
 
 ## Pages
-- `/` home, `/what-to-work-on/`, `/sessions-and-prices/`, `/areas/`, `/areas/yeovil/`, `/areas/dorset/`, `/privacy/`, `/thank-you/` (noindex), `404.html`.
+- `/` home, `/what-to-work-on/`, `/sessions-and-prices/`, `/areas/`, `/areas/yeovil/`, `/areas/sherborne/`, `/areas/taunton/`, `/areas/dorset/`, `/privacy/`, `/thank-you/` (noindex), `404.html`.
 - Local area pages come from the `LOCAL` list in `build.js`. Each needs its own towns and wording (no copy-paste pages). Add named venues there once Rich confirms them.
 - `sitemap.xml` lists every page without noindex. `lastmod` only changes when a page's content changes; the dates are kept in `sitemap-dates.json` (commit it).
 - The booking form (`#book`) is on home, what-to-work-on, sessions-and-prices and areas.
